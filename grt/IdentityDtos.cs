@@ -22,6 +22,12 @@ namespace GrtTorchBearer.Core.DTOs
         public string FullName { get; set; } = string.Empty;
         public int TrustScore { get; set; }
         public bool IsKycVerified { get; set; }
+        public string? Location { get; set; }
+        public string? City { get; set; }
+        public string? State { get; set; }
+        public string? Country { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 
@@ -31,6 +37,24 @@ namespace GrtTorchBearer.Core.DTOs
         public string? Profession { get; set; }
         public string? Location { get; set; }
         public string? Bio { get; set; }
+    }
+
+    public class UpdateProfileLocationRequest
+    {
+        public string City { get; set; } = string.Empty;
+        public string State { get; set; } = string.Empty;
+        public string Country { get; set; } = string.Empty;
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+    }
+
+    public class ProfileSummaryDto
+    {
+        public string UserId { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public int TrustScore { get; set; }
+        public bool IsKycVerified { get; set; }
     }
 
     public class DuplicateCheckRequest

@@ -1,26 +1,40 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net7.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
 
-  <!-- Data Models & Entities -->
   <ItemGroup>
-    <PackageReference Include="System.ComponentModel.DataAnnotations" Version="4.7.0" />
     <PackageReference Include="System.Runtime.Serialization.Primitives" Version="4.3.0" />
-  </ItemGroup>
-
-  <!-- Logging -->
-  <ItemGroup>
-    <PackageReference Include="Serilog.Abstractions" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="7.0.1" />
-  </ItemGroup>
-
-  <!-- Validation -->
-  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" />
     <PackageReference Include="FluentValidation" Version="11.8.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="AdvancedFeatureDTOs.cs" />
+    <Compile Include="AuthDtos.cs" />
+    <Compile Include="EmailDtos.cs" />
+    <Compile Include="IdentityDtos.cs" />
+    <Compile Include="RiskDtos.cs" />
+    <Compile Include="TrustScoreDto.cs" />
+    <Compile Include="VaultItemDto.cs" />
+    <Compile Include="ApiResponse.cs" />
+    <Compile Include="IAuthenticationService.cs" />
+    <Compile Include="IApiImplementationService.cs" />
+    <Compile Include="IIdentityService.cs" />
+    <Compile Include="IRiskDetectionService.cs" />
+    <Compile Include="ITrustEngineService.cs" />
+    <Compile Include="IVaultService.cs" />
+    <Compile Include="ISecureEmailService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Interfaces\**\*.cs" />
+    <Compile Include="DTOs\**\*.cs" />
   </ItemGroup>
 
 </Project>

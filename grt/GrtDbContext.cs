@@ -15,6 +15,12 @@ namespace GrtTorchBearer.Infrastructure.Data
         public DbSet<SecureEmail> SecureEmails { get; set; }
         public DbSet<LoginLog> LoginLogs { get; set; }
         public DbSet<Complaint> Complaints { get; set; }
+        public DbSet<BusinessAccount> BusinessAccounts { get; set; }
+        public DbSet<UserProfile> UserProfiles { get; set; }
+        public DbSet<MarketListing> MarketListings { get; set; }
+        public DbSet<BusinessTransaction> BusinessTransactions { get; set; }
+        public DbSet<Attachment> Attachments { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -54,6 +60,42 @@ namespace GrtTorchBearer.Infrastructure.Data
             // Complaint entity
             modelBuilder.Entity<Complaint>()
                 .HasKey(c => c.Id);
+
+            // Business account entity
+            modelBuilder.Entity<BusinessAccount>()
+                .HasKey(b => b.Id);
+            modelBuilder.Entity<BusinessAccount>()
+                .HasIndex(b => b.OwnerId);
+
+            // UserProfile entity
+            modelBuilder.Entity<UserProfile>()
+                .HasKey(p => p.Id);
+            modelBuilder.Entity<UserProfile>()
+                .HasIndex(p => p.UserId);
+
+            // MarketListing entity
+            modelBuilder.Entity<MarketListing>()
+                .HasKey(m => m.Id);
+            modelBuilder.Entity<MarketListing>()
+                .HasIndex(m => m.UserId);
+
+            // BusinessTransaction entity
+            modelBuilder.Entity<BusinessTransaction>()
+                .HasKey(t => t.Id);
+            modelBuilder.Entity<BusinessTransaction>()
+                .HasIndex(t => t.BusinessId);
+
+            // Attachment entity
+            modelBuilder.Entity<Attachment>()
+                .HasKey(a => a.Id);
+            modelBuilder.Entity<Attachment>()
+                .HasIndex(a => a.UserId);
+
+            // AuditLog entity
+            modelBuilder.Entity<AuditLog>()
+                .HasKey(a => a.Id);
+            modelBuilder.Entity<AuditLog>()
+                .HasIndex(a => new { a.UserId, a.EventType, a.CreatedAt });
         }
     }
 

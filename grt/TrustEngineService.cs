@@ -1,5 +1,6 @@
 using GrtTorchBearer.Core.DTOs;
 using GrtTorchBearer.Infrastructure.Data;
+using Microsoft.Extensions.Logging;
 
 namespace GrtTorchBearer.Core.Services
 {

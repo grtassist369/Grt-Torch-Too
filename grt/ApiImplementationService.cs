@@ -1,5 +1,7 @@
 using GrtTorchBearer.Core.DTOs;
 using GrtTorchBearer.Infrastructure.Data;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -241,4 +243,11 @@ namespace GrtTorchBearer.Core.Services
                 _logger.LogInformation($"Deleting secret from vault for user: {userId}");
                 return await _vaultService.DeleteSecretAsync(userId, key);
             }
-            catch (
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Vault delete error");
+                throw;
+            }
+        }
+    }
+}

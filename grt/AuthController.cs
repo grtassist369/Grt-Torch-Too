@@ -80,7 +80,17 @@ namespace GrtTorchBearer.API.Controllers
         {
             try
             {
-                var apiKey = await _authService.GenerateApiKeyAsync(User.FindFirst("UserId")?.Value);
+                var userId = User.FindFirst("UserId")?.Value;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return Unauthorized(new ApiResponse<object>
+                    {
+                        Success = false,
+                        Message = "User is not authenticated"
+                    });
+                }
+
+                var apiKey = await _authService.GenerateApiKeyAsync(userId);
                 return Ok(new ApiResponse<ApiKeyResponse>
                 {
                     Success = true,

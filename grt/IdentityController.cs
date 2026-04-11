@@ -79,7 +79,17 @@ namespace GrtTorchBearer.API.Controllers
         {
             try
             {
-                var result = await _identityService.UpdateProfileAsync(User.FindFirst("UserId")?.Value, request);
+                var userId = User.FindFirst("UserId")?.Value;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return Unauthorized(new ApiResponse<object>
+                    {
+                        Success = false,
+                        Message = "User is not authenticated"
+                    });
+                }
+
+                var result = await _identityService.UpdateProfileAsync(userId, request);
                 return Ok(new ApiResponse<ProfileDto>
                 {
                     Success = true,

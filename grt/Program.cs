@@ -1,7 +1,9 @@
 using GrtTorchBearer.Core.Services;
 using GrtTorchBearer.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -72,7 +74,7 @@ builder.Services.AddDbContext<GrtDbContext>(options =>
         connectionString,
         sqlOptions => sqlOptions.EnableRetryOnFailure(
             maxRetryCount: 3,
-            maxRetryDelaySeconds: 30,
+            maxRetryDelay: TimeSpan.FromSeconds(30),
             errorNumbersToAdd: null
         )
     ));
@@ -146,9 +148,17 @@ builder.Services.AddScoped<ISecureEmailService, SecureEmailService>();
 builder.Services.AddScoped<IRiskDetectionService, RiskDetectionService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
+builder.Services.AddScoped<IProfileService, ProfileService>();
+builder.Services.AddScoped<IMarketService, MarketService>();
+builder.Services.AddScoped<IBusinessService, BusinessService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+builder.Services.AddScoped<IAiService, AiService>();
+
+builder.Services.AddHttpContextAccessor();
+
 // Health Checks
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<GrtDbContext>();
+builder.Services.AddHealthChecks();
 
 // Build the app
 var app = builder.Build();
@@ -178,8 +188,12 @@ app.MapHealthChecks("/health");
 
 // Security Middleware
 app.UseHttpsRedirection();
-app.UseXContentTypeOptions(); // Prevent MIME sniffing
-app.UseReferrerPolicy(options => options.NoReferrer()); // Disable referrer header
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    await next();
+});
 
 // CORS Middleware (before auth)
 var corsPolicy = app.Environment.IsDevelopment() 
@@ -187,9 +201,12 @@ var corsPolicy = app.Environment.IsDevelopment()
     : "AllowProduction";
 app.UseCors(corsPolicy);
 
-// Authentication & Authorization Middleware (ORDER MATTERS!)
+// Request validation and security pipeline
+app.UseMiddleware<GrtTorchBearer.API.Middleware.ValidationMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<GrtTorchBearer.API.Middleware.JourneyTrackingMiddleware>();
+app.UseMiddleware<GrtTorchBearer.API.Middleware.AuditLoggingMiddleware>();
 
 // Routing
 app.MapControllers();
