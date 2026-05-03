@@ -2,15 +2,15 @@
 // Main user journey dashboard component
 
 import React, { useEffect, useState } from 'react';
-import { JourneyState, JourneyAnalytics } from '../../types/journey';
+import { UserJourney, JourneyAnalytics } from '../../types/user';
 import { journeyService } from '../../services/journeyService';
 
 interface UserJourneyDashboardProps {
-  userId: string;
+  userId?: string;
 }
 
 export const UserJourneyDashboard: React.FC<UserJourneyDashboardProps> = ({ userId }) => {
-  const [journey, setJourney] = useState<JourneyState | null>(null);
+  const [journey, setJourney] = useState<UserJourney | null>(null);
   const [analytics, setAnalytics] = useState<JourneyAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,12 +19,24 @@ export const UserJourneyDashboard: React.FC<UserJourneyDashboardProps> = ({ user
     const loadJourneyData = async () => {
       try {
         setLoading(true);
-        const [journeyData, analyticsData] = await Promise.all([
-          journeyService.getUserJourney(userId),
-          journeyService.getJourneyAnalytics(userId),
-        ]);
-        setJourney(journeyData);
-        setAnalytics(analyticsData);
+        
+        if (userId) {
+          // Load specific user's journey
+          const [journeyData, analyticsData] = await Promise.all([
+            journeyService.getUserJourneyById(userId),
+            journeyService.getJourneyAnalyticsById(userId),
+          ]);
+          setJourney(journeyData);
+          setAnalytics(analyticsData);
+        } else {
+          // Load current user's journey
+          const [journeyData, analyticsData] = await Promise.all([
+            journeyService.getUserJourney(),
+            journeyService.getJourneyAnalytics(),
+          ]);
+          setJourney(journeyData);
+          setAnalytics(analyticsData);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load journey data');
       } finally {
