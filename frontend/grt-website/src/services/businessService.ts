@@ -1,57 +1,109 @@
 // frontend/grt-website/src/services/businessService.ts
 // Service for business-related API calls
 
-import axios from 'axios';
-import { BusinessAccount, BusinessAnalytics, BusinessTransaction } from '../types/business';
+import apiClient from './apiClient';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+export interface BusinessAccount {
+  id: string;
+  userId: string;
+  name: string;
+  registrationNumber: string;
+  industry: string;
+  description: string;
+  website?: string;
+  status: 'pending' | 'verified' | 'suspended';
+  createdDate: string;
+}
+
+export interface BusinessTransaction {
+  id: string;
+  businessId: string;
+  amount: number;
+  currency: string;
+  type: 'income' | 'expense';
+  description: string;
+  date: string;
+}
+
+export interface BusinessAnalytics {
+  businessId: string;
+  totalRevenue: number;
+  totalExpenses: number;
+  netProfit: number;
+  transactionCount: number;
+  averageTransactionValue: number;
+  growthRate: number;
+  period: string;
+}
 
 export const businessService = {
   /**
    * Create new business account
    */
-  async createBusinessAccount(business: Partial<BusinessAccount>): Promise<BusinessAccount> {
-    const response = await axios.post(`${API_BASE}/business`, business);
-    return response.data;
+  async createBusinessAccount(business: Omit<BusinessAccount, 'id' | 'createdDate' | 'status'>): Promise<BusinessAccount> {
+    return apiClient.post<BusinessAccount>('/business', business);
   },
 
   /**
    * Get business account details
    */
   async getBusinessAccount(businessId: string): Promise<BusinessAccount> {
-    const response = await axios.get(`${API_BASE}/business/${businessId}`);
-    return response.data;
+    return apiClient.get<BusinessAccount>(`/business/${businessId}`);
   },
 
   /**
    * Update business account
    */
-  async updateBusinessAccount(businessId: string, business: Partial<BusinessAccount>): Promise<boolean> {
-    const response = await axios.put(`${API_BASE}/business/${businessId}`, business);
-    return response.data.success;
+  async updateBusinessAccount(businessId: string, business: Partial<BusinessAccount>): Promise<BusinessAccount> {
+    return apiClient.put<BusinessAccount>(`/business/${businessId}`, business);
+  },
+
+  /**
+   * Get current user's business accounts
+   */
+  async getCurrentUserBusinesses(): Promise<BusinessAccount[]> {
+    return apiClient.get<BusinessAccount[]>('/business/my-accounts');
   },
 
   /**
    * Get business transactions
    */
   async getTransactions(businessId: string): Promise<BusinessTransaction[]> {
-    const response = await axios.get(`${API_BASE}/business/${businessId}/transactions`);
-    return response.data;
+    return apiClient.get<BusinessTransaction[]>(`/business/${businessId}/transactions`);
   },
 
   /**
    * Get business analytics
    */
-  async getAnalytics(businessId: string): Promise<BusinessAnalytics> {
-    const response = await axios.get(`${API_BASE}/business/${businessId}/analytics`);
-    return response.data;
+  async getAnalytics(businessId: string, period?: string): Promise<BusinessAnalytics> {
+    return apiClient.get<BusinessAnalytics>(`/business/${businessId}/analytics`, { params: { period } });
   },
 
   /**
    * Verify business account
    */
-  async verifyBusiness(businessId: string, verification: any): Promise<boolean> {
-    const response = await axios.post(`${API_BASE}/business/${businessId}/verify`, verification);
-    return response.data.success;
+  async verifyBusiness(businessId: string, verificationData: any): Promise<void> {
+    return apiClient.post(`/business/${businessId}/verify`, verificationData);
+  },
+
+  /**
+   * Suspend business account
+   */
+  async suspendBusiness(businessId: string): Promise<void> {
+    return apiClient.post(`/business/${businessId}/suspend`, {});
+  },
+
+  /**
+   * Reactivate business account
+   */
+  async reactivateBusiness(businessId: string): Promise<void> {
+    return apiClient.post(`/business/${businessId}/reactivate`, {});
+  },
+
+  /**
+   * Add transaction
+   */
+  async addTransaction(businessId: string, transaction: Omit<BusinessTransaction, 'id'>): Promise<BusinessTransaction> {
+    return apiClient.post<BusinessTransaction>(`/business/${businessId}/transactions`, transaction);
   },
 };

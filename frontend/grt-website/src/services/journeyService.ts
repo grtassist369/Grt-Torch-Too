@@ -1,45 +1,95 @@
 // frontend/grt-website/src/services/journeyService.ts
 // Service for journey-related API calls
 
-import axios from 'axios';
-import { JourneyState, JourneyAnalytics } from '../types/journey';
+import apiClient from './apiClient';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+export interface UserJourney {
+  userId: string;
+  currentStage: string;
+  progressPercentage: number;
+  completedMilestones: string[];
+  startDate: string;
+  updatedDate: string;
+}
+
+export interface Milestone {
+  id: string;
+  name: string;
+  description: string;
+  completedDate?: string;
+  order: number;
+}
+
+export interface JourneyAnalytics {
+  userId: string;
+  totalMilestonesCompleted: number;
+  progressRate: number;
+  estimatedCompletionDate: string;
+  averageCompletionTime: number;
+  engagementScore: number;
+}
 
 export const journeyService = {
   /**
    * Get user journey status
    */
-  async getUserJourney(userId: string): Promise<JourneyState> {
-    const response = await axios.get(`${API_BASE}/journey/${userId}`);
-    return response.data;
+  async getUserJourney(): Promise<UserJourney> {
+    return apiClient.get<UserJourney>('/journey');
   },
 
   /**
-   * Get journey analytics
+   * Get user journey by ID
    */
-  async getJourneyAnalytics(userId: string): Promise<JourneyAnalytics> {
-    const response = await axios.get(`${API_BASE}/analytics/journey/${userId}`);
-    return response.data;
+  async getUserJourneyById(userId: string): Promise<UserJourney> {
+    return apiClient.get<UserJourney>(`/journey/${userId}`);
+  },
+
+  /**
+   * Get journey milestones
+   */
+  async getMilestones(): Promise<Milestone[]> {
+    return apiClient.get<Milestone[]>('/journey/milestones');
   },
 
   /**
    * Track a milestone
    */
-  async trackMilestone(userId: string, milestoneName: string): Promise<boolean> {
-    const response = await axios.post(`${API_BASE}/journey/${userId}/milestone`, {
-      milestoneName,
-    });
-    return response.data.success;
+  async trackMilestone(milestoneName: string): Promise<void> {
+    return apiClient.post('/journey/milestones', { milestoneName });
+  },
+
+  /**
+   * Get journey analytics
+   */
+  async getJourneyAnalytics(): Promise<JourneyAnalytics> {
+    return apiClient.get<JourneyAnalytics>('/analytics/journey');
+  },
+
+  /**
+   * Get journey analytics by user ID
+   */
+  async getJourneyAnalyticsById(userId: string): Promise<JourneyAnalytics> {
+    return apiClient.get<JourneyAnalytics>(`/analytics/journey/${userId}`);
   },
 
   /**
    * Update journey status
    */
-  async updateJourneyStatus(userId: string, newStatus: string): Promise<boolean> {
-    const response = await axios.put(`${API_BASE}/journey/${userId}/status`, {
-      status: newStatus,
-    });
-    return response.data.success;
+  async updateJourneyStatus(newStatus: string): Promise<UserJourney> {
+    return apiClient.put<UserJourney>('/journey/status', { status: newStatus });
+  },
+
+  /**
+   * Get journey recommendations
+   */
+  async getRecommendations(): Promise<string[]> {
+    return apiClient.get<string[]>('/journey/recommendations');
+  },
+
+  /**
+   * Complete journey
+   */
+  async completeJourney(): Promise<void> {
+    return apiClient.post('/journey/complete', {});
   },
 };

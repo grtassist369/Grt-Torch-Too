@@ -219,11 +219,15 @@ using (var scope = app.Services.CreateScope())
     {
         var dbContext = services.GetRequiredService<GrtDbContext>();
         
+        // Ensure database exists
+        Log.Information("Ensuring database exists...");
+        await dbContext.Database.EnsureCreatedAsync();
+        
         // Apply pending migrations
         if (dbContext.Database.GetPendingMigrations().Any())
         {
             Log.Information("Applying database migrations...");
-            dbContext.Database.Migrate();
+            await dbContext.Database.MigrateAsync();
         }
         
         // Optional: Seed initial data
