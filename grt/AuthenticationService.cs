@@ -138,6 +138,8 @@ namespace GrtTorchBearer.Core.Services
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Secret"] ?? "your-secret-key-change-in-production");
+            var issuer = _configuration["Jwt:Issuer"] ?? "GrtTorchBearer";
+            var audience = _configuration["Jwt:Audience"] ?? "GrtTorchBearerAPI";
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -148,6 +150,8 @@ namespace GrtTorchBearer.Core.Services
                     new Claim(ClaimTypes.Name, user.FullName)
                 }),
                 Expires = DateTime.UtcNow.AddHours(24),
+                Issuer = issuer,
+                Audience = audience,
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
 
