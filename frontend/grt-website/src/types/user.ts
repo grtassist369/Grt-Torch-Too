@@ -53,7 +53,7 @@ export interface UserJourney {
   currentStage: string;
   progressPercentage: number;
   completedMilestones: string[];
-  startDate: Date;
+  startDate: string;
 }
 
 export interface TrustScore {
@@ -61,7 +61,7 @@ export interface TrustScore {
   score: number;
   badge: string;
   percentile: number;
-  lastUpdated: Date;
+  lastUpdated: string;
 }
 
 export interface Skill {

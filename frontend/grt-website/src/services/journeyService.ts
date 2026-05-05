@@ -27,6 +27,8 @@ export interface JourneyAnalytics {
   estimatedCompletionDate: string;
   averageCompletionTime: number;
   engagementScore: number;
+  completionRate: number;
+  upcomingMilestones: Array<{ id: string; name: string; dueDate: string }>;
 }
 
 export const journeyService = {

@@ -24,7 +24,7 @@ services:
   # Backend API (.NET)
   backend:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
     container_name: grt-backend
     environment:

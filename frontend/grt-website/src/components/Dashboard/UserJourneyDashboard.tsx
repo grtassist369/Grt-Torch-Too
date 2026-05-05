@@ -2,8 +2,19 @@
 // Main user journey dashboard component
 
 import React, { useEffect, useState } from 'react';
-import { UserJourney, JourneyAnalytics } from '../../types/user';
+import { UserJourney } from '../../types/user';
 import { journeyService } from '../../services/journeyService';
+
+interface JourneyAnalytics {
+  userId: string;
+  totalMilestonesCompleted: number;
+  progressRate: number;
+  estimatedCompletionDate: string;
+  averageCompletionTime: number;
+  engagementScore: number;
+  completionRate: number;
+  upcomingMilestones: Array<{ id: string; name: string; dueDate: string }>;
+}
 
 interface UserJourneyDashboardProps {
   userId?: string;
