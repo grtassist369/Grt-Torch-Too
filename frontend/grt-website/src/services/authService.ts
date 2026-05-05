@@ -1,4 +1,5 @@
 import apiClient from './apiClient';
+import { User } from '../types/user';
 
 export interface LoginRequest {
   email: string;
@@ -68,6 +69,21 @@ class AuthService {
 
   isAuthenticated(): boolean {
     return !!this.getAccessToken();
+  }
+
+  async getCurrentUser(): Promise<User | null> {
+    if (!this.isAuthenticated()) {
+      return null;
+    }
+
+    try {
+      const user = await apiClient.get<User>('/auth/me');
+      return user;
+    } catch (error) {
+      // If getCurrentUser fails, clear tokens as the session is invalid
+      this.clearTokens();
+      return null;
+    }
   }
 
   private setTokens(auth: AuthResponse): void {

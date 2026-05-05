@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { authService } from '../services/authService';
+import authService from '../services/authService';
 import { User } from '../types/user';
 
 interface AuthContextType {
@@ -45,13 +45,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const userData = await authService.login({ email, password });
-    setUser(userData.user);
+    await authService.login({ email, password });
+    const currentUser = await authService.getCurrentUser();
+    setUser(currentUser);
   };
 
   const register = async (userData: any) => {
-    const result = await authService.register(userData);
-    setUser(result.user);
+    await authService.register(userData);
+    const currentUser = await authService.getCurrentUser();
+    setUser(currentUser);
   };
 
   const logout = () => {

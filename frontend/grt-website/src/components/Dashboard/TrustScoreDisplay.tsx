@@ -2,7 +2,7 @@
 // Component to display trust score
 
 import React, { useEffect, useState } from 'react';
-import { userService } from '../../services/userService';
+import userService from '../../services/userService';
 import { TrustScore } from '../../types/user';
 
 interface TrustScoreDisplayProps {
@@ -18,7 +18,7 @@ export const TrustScoreDisplay: React.FC<TrustScoreDisplayProps> = ({ userId }) 
     const loadTrustScore = async () => {
       try {
         setLoading(true);
-        const score = await userService.getTrustScore(userId);
+        const score = await userService.getTrustScoreById(userId);
         setTrustScore(score);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load trust score');
